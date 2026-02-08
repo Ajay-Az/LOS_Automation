@@ -1,13 +1,20 @@
 package pomRepository;
 
+import java.time.Duration;
+
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import genericLibrary.JavaScriptUtil;
 
 public class RoleSelectionPage {
+
+	public static String product = null;
 
 	private WebDriver driver;
 
@@ -16,26 +23,31 @@ public class RoleSelectionPage {
         PageFactory.initElements(driver, this);
     }
 
-    @FindBy(xpath = "//span[text()='SALES']")
-    private WebElement salesRoleBtn;
+    public void selectRole(String roleName) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        String dynamicXpath = String.format("//span[normalize-space(text())='%s']", roleName);
 
-    @FindBy(xpath = "//span[text()='2W']")
-    private WebElement twoWheelerButton;
+        // Wait for element to be visible
+        WebElement roleElement = wait.until(
+            ExpectedConditions.visibilityOfElementLocated(By.xpath(dynamicXpath))
+        );
 
-    @FindBy(xpath = "//span[normalize-space(text())='Proceed']")
-    private WebElement proceedButton;
+        // Click using JS
+        JavaScriptUtil jsUtil = new JavaScriptUtil(driver);
+        jsUtil.jsClick(roleElement);
 
-    public WebElement selectSalesRole() {
-    	JavaScriptUtil jsUtil = new JavaScriptUtil(driver);
-    	jsUtil.jsClick(salesRoleBtn);
-    	return salesRoleBtn;
+        System.out.println("✅ Selected role: " + roleName);
+    }
+    
+    public void selectProductByText(String product) {
+        String dynamicXPath = "//span[text()='" + product + "']";
+        WebElement productButton = driver.findElement(By.xpath(dynamicXPath));
+        
+        JavaScriptUtil jsUtil = new JavaScriptUtil(driver);
+        jsUtil.jsClick(productButton);     
     }
 
-    public void selectTwoWheeler() {
-    	JavaScriptUtil jsUtil = new JavaScriptUtil(driver);
-    	jsUtil.jsClick(twoWheelerButton);
-    }
-
+    @FindBy(xpath = "//span[normalize-space(text())='Proceed']") private WebElement proceedButton;
     public WebElement clickProceed() {
     	JavaScriptUtil jsUtil = new JavaScriptUtil(driver);
         jsUtil.jsClick(proceedButton);

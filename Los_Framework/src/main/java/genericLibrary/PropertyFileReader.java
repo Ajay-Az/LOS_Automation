@@ -41,4 +41,19 @@ public class PropertyFileReader implements FrameworkConstants {
         }
         return value.trim();
     }
+    
+    /**
+     * Loads a properties file and returns a Properties object
+     * @param filePath - path to the .properties file
+     * @return Properties object containing all key-value pairs
+     */
+    public static Properties loadProperties(String filePath) {
+        Properties prop = new Properties();
+        try (FileInputStream fis = new FileInputStream(filePath)) {
+            prop.load(fis);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return prop;
+    }
 }
